@@ -68,8 +68,26 @@
       margin-bottom: 12px;
     }
 
-    input:focus, select:focus {
-      border-color: var(--primary);
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .row input {
+      margin-bottom: 0;
+    }
+
+    .dice-btn {
+      width: 46px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .dice-btn:hover {
+      background: #eef2ff;
     }
 
     .preview-box {
@@ -102,7 +120,7 @@
       cursor: pointer;
     }
 
-    button {
+    button.copy {
       width: 100%;
       padding: 10px;
       border-radius: 10px;
@@ -113,7 +131,7 @@
       cursor: pointer;
     }
 
-    button:hover {
+    button.copy:hover {
       background: #4f46e5;
     }
 
@@ -129,7 +147,7 @@
 
 <div class="container">
   <h1>Icon CDN Preview</h1>
-  <div class="subtitle">Preview icon dari berbagai CDN</div>
+  <div class="subtitle">Preview & random icon sesuai CDN</div>
 
   <label>Icon CDN</label>
   <select id="cdnSelect" onchange="changeCDN()">
@@ -145,16 +163,19 @@
     id="customCdn"
     placeholder="Masukkan link CDN manual"
     style="display:none"
-    oninput="applyCustomCDN()"
+    oninput="cdnLink.href=this.value"
   >
 
   <label>Icon class</label>
-  <input
-    type="text"
-    id="iconInput"
-    placeholder="contoh: bi-alarm / fa-solid fa-user / ri-home-line"
-    oninput="updateIcon()"
-  >
+  <div class="row">
+    <input
+      type="text"
+      id="iconInput"
+      placeholder="contoh: bi bi-alarm"
+      oninput="updateIcon()"
+    >
+    <button class="dice-btn" onclick="randomIcon()" title="Random icon">🎲</button>
+  </div>
 
   <div class="preview-box">
     <i id="icon"></i>
@@ -171,15 +192,16 @@
     </div>
   </div>
 
-  <button onclick="copyClass()">Copy Class</button>
+  <button class="copy" onclick="copyClass()">Copy Class</button>
 
   <div class="footer">
-    Mendukung Bootstrap, FA, Remix, Boxicons & Custom
+    Random mengikuti jenis icon CDN
   </div>
 </div>
 
 <script>
   const icon = document.getElementById("icon");
+  const iconInput = document.getElementById("iconInput");
   const cdnLink = document.getElementById("icon-cdn");
   const customInput = document.getElementById("customCdn");
 
@@ -190,10 +212,17 @@
     boxicons: "https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css"
   };
 
+  const iconPool = {
+    bootstrap: ["bi-alarm", "bi-person", "bi-wifi", "bi-github", "bi-camera", "bi-gear"],
+    fontawesome: ["fa-solid fa-user", "fa-solid fa-house", "fa-solid fa-bell", "fa-solid fa-gear"],
+    remix: ["ri-home-line", "ri-user-line", "ri-settings-3-line", "ri-notification-3-line"],
+    boxicons: ["bx bx-user", "bx bx-home", "bx bx-bell", "bx bx-cog"]
+  };
+
   function changeCDN() {
     const value = cdnSelect.value;
     icon.className = "";
-    icon.removeAttribute("style");
+    iconInput.value = "";
 
     if (value === "custom") {
       customInput.style.display = "block";
@@ -204,19 +233,31 @@
     }
   }
 
-  function applyCustomCDN() {
-    cdnLink.href = customInput.value.trim();
+  function updateIcon() {
+    icon.className = iconInput.value.trim();
   }
 
-  function updateIcon() {
-    const classes = iconInput.value.trim();
-    icon.className = classes;
+  function randomIcon() {
+    const type = cdnSelect.value;
+
+    if (type === "custom") {
+      alert("Random tidak tersedia untuk Custom CDN");
+      return;
+    }
+
+    const list = iconPool[type];
+    const random = list[Math.floor(Math.random() * list.length)];
+
+    iconInput.value = random;
+    updateIcon();
   }
 
   function copyClass() {
-    const value = iconInput.value.trim();
-    if (!value) return alert("Class icon masih kosong");
-    navigator.clipboard.writeText(value);
+    if (!iconInput.value.trim()) {
+      alert("Class icon masih kosong");
+      return;
+    }
+    navigator.clipboard.writeText(iconInput.value);
     alert("Class icon disalin 👍");
   }
 
